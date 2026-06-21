@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Reset — BookMyVenue</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #0D0E11;
+    --surface: #16181D;
+    --border: #2A2D34;
+    --gold: #D4A24E;
+    --gold-bright: #E8C170;
+    --text: #EDEAE3;
+    --text-dim: #C8CAD0;
+    --muted: #8B8D94;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+  .phase-title { font-family: 'Fraunces', serif; font-weight: 500; font-size: 30px; margin: 0; }
+  .day-count { font-family: 'IBM Plex Mono', monospace; font-size: 40px; color: var(--gold); line-height: 1; text-align: right; }
+  .day-total { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .streak-num { display: flex; align-items: center; gap: 8px; color: var(--gold); font-size: 24px; font-family: 'IBM Plex Mono', monospace; }
+  .card-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .level-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .xp-bar-bg { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .xp-bar-fill { height: 100%; background: var(--gold); border-radius: 99px; transition: width 0.4s; }
+  .quest-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .unlock-banner { background: rgba(212,162,78,0.1); border: 1px solid rgba(212,162,78,0.4); border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--gold); margin-bottom: 14px; }
+  .quest-top { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .date-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .date-input { background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; font-size: 12px; border-radius: 6px; padding: 6px 8px; }
+  .date-input:focus { outline: none; border-color: var(--gold); }
+  .quest-xp-preview { color: var(--gold); font-family: 'IBM Plex Mono', monospace; }
+  .quest-btn { width: 100%; display: flex; align-items: center; gap: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); padding: 12px; text-align: left; margin-bottom: 8px; cursor: pointer; color: var(--text); font-family: inherit; }
+  .quest-btn.active { background: rgba(212,162,78,0.1); border-color: rgba(212,162,78,0.5); }
+  .quest-icon { width: 32px; height: 32px; border-radius: 8px; background: #1D2026; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .quest-icon.active { background: var(--gold); color: var(--bg); }
+  .quest-label { font-size: 14px; color: var(--text-dim); margin: 0; }
+  .quest-btn.active .quest-label { color: var(--text); }
+  .quest-sub { font-size: 11px; color: var(--muted); margin: 2px 0 0; }
+  .quest-xp { font-size: 11px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; flex-shrink: 0; }
+  .log-btn { width: 100%; margin-top: 8px; background: var(--gold); color: var(--bg); border: none; border-radius: 10px; padding: 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .log-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .log-btn:hover:not(:disabled) { background: var(--gold-bright); }
+  .grid-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .grid-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .undo-link { font-size: 11px; color: var(--muted); background: none; border: none; cursor: pointer; }
+  .build-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; }
+  .cell { aspect-ratio: 1; border-radius: 3px; background: #1D2026; }
+  .milestones { display: flex; justify-content: space-between; }
+  .milestone { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .m-circle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--bg); color: #4A4D54; font-size: 13px; }
+  .m-circle.unlocked { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+  .m-label { font-size: 10px; text-align: center; color: #4A4D54; }
+  .m-label.unlocked { color: var(--text-dim); }
+  .footer-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .ghost-btn { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); padding: 10px; border-radius: 8px; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .ghost-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .finished { background: linear-gradient(135deg, #1D2026, #16181D); border: 1px solid rgba(212,162,78,0.4); border-radius: 12px; padding: 24px; text-align: center; }
+  .finished h2 { font-family: 'Fraunces', serif; font-size: 24px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<input type="file" id="importInput" accept=".json" style="display:none">
+
+<script>
+/* ============================================================
+   THE RESET — standalone tracker
+   Everything is yours: data lives in localStorage on THIS device/browser.
+   No server, no account, no dependency on anything external.
+
+   TO CUSTOMIZE: edit the QUESTS array below.
+   - key: internal id (no spaces)
+   - label: what shows on screen
+   - sub: short description
+   - xp: points earned for completing it
+   - minDay: which day it unlocks on (1 = always active)
+   - icon: any emoji
+   ============================================================ */
+
+const QUESTS = [
+  { key: 'ignition',   label: 'Ignition',    sub: 'Open the repo within 10 min',        xp: 10, minDay: 1,  icon: '🔥' },
+  { key: 'deepWork',   label: 'Deep Work',   sub: 'Focused block, evening anchor',      xp: 25, minDay: 1,  icon: '🎯' },
+  { key: 'dailyShip',  label: 'Daily Ship',  sub: 'One real BookMyVenue commit',        xp: 20, minDay: 1,  icon: '📦' },
+  { key: 'shutdown',   label: 'Shutdown',    sub: 'Close out, plan tomorrow',           xp: 10, minDay: 1,  icon: '🛑' },
+  { key: 'lightsOut',  label: 'Lights Out',  sub: 'Same wind-down time, phone away',    xp: 10, minDay: 23, icon: '🛏️' },
+  { key: 'disconnect', label: 'Disconnect',  sub: 'One real block, zero social media',  xp: 10, minDay: 23, icon: '📵' },
+  { key: 'move',       label: 'Move',        sub: '10–15 min, any kind',                xp: 15, minDay: 45, icon: '🦶' },
+  { key: 'fuel',       label: 'Fuel',        sub: 'No skipped meals today',             xp: 10, minDay: 45, icon: '🍽️' },
+];
+
+const TOTAL_DAYS = 66;
+const STORAGE_KEY = 'reset-dashboard-entries';
+
+let entries = loadEntries();
+let draft = {};
+let draftDate = todayISO();
+
+function setDraftDate(val) {
+  draftDate = val;
+}
+
+function loadEntries() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* ignore */ }
+  const seed = [
+    { day: 1, date: '2026-06-19', ignition: true, deepWork: true, dailyShip: true, shutdown: true },
+    { day: 2, date: '2026-06-20', ignition: true, deepWork: true, dailyShip: true, shutdown: true },
+  ];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+  return seed;
+}
+
+function saveEntries() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+function activeQuestsForDay(day) {
+  return QUESTS.filter(q => q.minDay <= day);
+}
+
+function todayISO() {
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function entryXP(entry) {
+  const active = activeQuestsForDay(entry.day);
+  let xp = 0, count = 0;
+  active.forEach(q => { if (entry[q.key]) { xp += q.xp; count += 1; } });
+  if (active.length > 0 && count === active.length) xp += 10; // perfect day bonus
+  return { xp, count, total: active.length };
+}
+
+function getPhase(day) {
+  if (day <= 22) return { name: 'Foundation', cap: '25 min' };
+  if (day <= 44) return { name: 'Build', cap: '40 min' };
+  return { name: 'Mastery', cap: '50–60 min' };
+}
+
+function computeStats() {
+  let totalXP = 0;
+  entries.forEach(e => totalXP += entryXP(e).xp);
+
+  let streak = 0;
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const { count, total } = entryXP(entries[i]);
+    if (total > 0 && count === total) streak++; else break;
+  }
+
+  let longest = 0, run = 0;
+  entries.forEach(e => {
+    const { count, total } = entryXP(e);
+    if (total > 0 && count === total) { run++; longest = Math.max(longest, run); }
+    else run = 0;
+  });
+
+  const level = 1 + Math.floor(totalXP / 150);
+  const xpIntoLevel = totalXP % 150;
+  const nextDay = entries.length + 1;
+  const cappedDay = Math.min(nextDay, TOTAL_DAYS);
+  const phase = getPhase(cappedDay);
+  const activeQuests = activeQuestsForDay(cappedDay);
+  const justUnlocked = QUESTS.filter(q => q.minDay === nextDay && q.minDay > 1);
+
+  return { totalXP, streak, longest, level, xpIntoLevel, nextDay, phase, activeQuests, justUnlocked };
+}
+
+function toggleDraft(key) {
+  draft[key] = !draft[key];
+  render();
+}
+
+function logDay() {
+  const stats = computeStats();
+  const entry = { day: stats.nextDay, date: draftDate || todayISO() };
+  stats.activeQuests.forEach(q => entry[q.key] = !!draft[q.key]);
+  entries.push(entry);
+  saveEntries();
+  draft = {};
+  draftDate = todayISO();
+  render();
+}
+
+function undoLast() {
+  if (entries.length === 0) return;
+  entries.pop();
+  saveEntries();
+  render();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'reset-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function triggerImport() {
+  document.getElementById('importInput').click();
+}
+
+function importData(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (Array.isArray(data)) {
+        entries = data;
+        saveEntries();
+        render();
+        alert('Backup restored.');
+      } else {
+        alert('That file does not look like a valid backup.');
+      }
+    } catch (err) {
+      alert('Could not read that file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+document.getElementById('importInput').addEventListener('change', (e) => {
+  importData(e.target.files[0]);
+  e.target.value = '';
+});
+
+function render() {
+  const stats = computeStats();
+  const finished = entries.length >= TOTAL_DAYS;
+  const activeQuests = stats.activeQuests;
+  const draftCount = activeQuests.filter(q => draft[q.key]).length;
+  const draftXP = activeQuests.reduce((sum, q) => sum + (draft[q.key] ? q.xp : 0), 0)
+                  + (draftCount === activeQuests.length && activeQuests.length > 0 ? 10 : 0);
+  const levelProgress = Math.round((stats.xpIntoLevel / 150) * 100);
+
+  const milestones = [
+    { day: 7, label: 'Week One' },
+    { day: 22, label: 'Foundation' },
+    { day: 33, label: 'Halfway' },
+    { day: 44, label: 'Build' },
+    { day: 66, label: 'Reset' },
+  ];
+
+  let html = '';
+
+  html += `
+    <div class="header">
+      <div>
+        <p class="eyebrow">The Reset</p>
+        <h1 class="phase-title">${stats.phase.name} Phase</h1>
+      </div>
+      <div>
+        <div class="day-count">${String(Math.min(entries.length, TOTAL_DAYS)).padStart(2,'0')}</div>
+        <div class="day-total">/ ${TOTAL_DAYS} days</div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="card">
+        <div class="streak-num">🔥 ${stats.streak}</div>
+        <div class="card-sub">current streak · best ${stats.longest}</div>
+      </div>
+      <div class="card">
+        <div class="level-top"><span>Level ${stats.level}</span><span>${stats.xpIntoLevel}/150</span></div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${levelProgress}%"></div></div>
+        <div class="card-sub" style="margin-top:8px;">${stats.totalXP} XP total</div>
+      </div>
+    </div>
+  `;
+
+  if (finished) {
+    html += `
+      <div class="finished">
+        <div style="font-size:28px;">✨</div>
+        <h2>66 days, done.</h2>
+        <p class="card-sub">${stats.totalXP} XP earned · best streak ${stats.longest}</p>
+      </div>
+    `;
+  } else {
+    html += `<div class="quest-card">`;
+    if (stats.justUnlocked.length > 0) {
+      html += `<div class="unlock-banner">🔓 New: ${stats.justUnlocked.map(q => q.label).join(', ')}</div>`;
+    }
+    html += `
+      <div class="date-row">
+        <span class="card-sub" style="margin:0;">Date</span>
+        <input type="date" class="date-input" value="${draftDate}" onchange="setDraftDate(this.value)">
+      </div>
+      <div class="quest-top">
+        <span>Day ${stats.nextDay} · Cap ${stats.phase.cap}</span>
+        <span class="quest-xp-preview">+${draftXP} xp</span>
+      </div>
+    `;
+    activeQuests.forEach(q => {
+      const active = !!draft[q.key];
+      html += `
+        <button class="quest-btn ${active ? 'active' : ''}" onclick="toggleDraft('${q.key}')">
+          <div class="quest-icon ${active ? 'active' : ''}">${active ? '✓' : q.icon}</div>
+          <div style="flex:1;min-width:0;">
+            <p class="quest-label">${q.label}</p>
+            <p class="quest-sub">${q.sub}</p>
+          </div>
+          <span class="quest-xp">+${q.xp}</span>
+        </button>
+      `;
+    });
+    html += `
+      <button class="log-btn" onclick="logDay()" ${draftCount === 0 ? 'disabled' : ''}>
+        Log Day ${stats.nextDay}
+      </button>
+    </div>`;
+  }
+
+  html += `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="grid-header">
+        <span class="grid-label">Build Log</span>
+        ${entries.length > 0 ? `<button class="undo-link" onclick="undoLast()">↺ undo last</button>` : ''}
+      </div>
+      <div class="build-grid">
+  `;
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+    const entry = entries[i];
+    let bg = '#1D2026';
+    let title = `Day ${i+1}`;
+    if (entry) {
+      const { count, total } = entryXP(entry);
+      const ratio = total > 0 ? count / total : 0;
+      if (ratio === 1) bg = 'var(--gold)';
+      else if (ratio >= 0.5) bg = '#8A6A35';
+      else if (ratio > 0) bg = '#4A3D26';
+      else bg = '#241F14';
+      title += `${entry.date ? ' · ' + formatDate(entry.date) : ''} · ${count}/${total}`;
+    }
+    html += `<div class="cell" style="background:${bg}" title="${title}"></div>`;
+  }
+  html += `</div></div>`;
+
+  html += `
+    <div class="card">
+      <span class="grid-label">Milestones</span>
+      <div class="milestones" style="margin-top:12px;">
+  `;
+  milestones.forEach(m => {
+    const unlocked = entries.length >= m.day;
+    html += `
+      <div class="milestone">
+        <div class="m-circle ${unlocked ? 'unlocked' : ''}">${unlocked ? '✓' : '🔒'}</div>
+        <div class="m-label ${unlocked ? 'unlocked' : ''}">${m.label}</div>
+      </div>
+    `;
+  });
+  html += `</div></div>`;
+
+  html += `
+    <div class="footer-actions">
+      <button class="ghost-btn" onclick="exportData()">⬇ Export backup</button>
+      <button class="ghost-btn" onclick="triggerImport()">⬆ Import backup</button>
+    </div>
+  `;
+
+  document.getElementById('app').innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
